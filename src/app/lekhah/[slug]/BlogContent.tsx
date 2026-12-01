@@ -43,8 +43,16 @@ function markdownToHtml(markdown: string): string {
   // Italic
   html = html.replace(/\*(.*?)\*/g, '<em class="italic">$1</em>');
 
-  // Blockquotes
-  html = html.replace(/^> (.*$)/gim, '<blockquote class="border-l-4 border-amber-500 pl-4 py-2 my-4 bg-amber-50 italic text-gray-700">$1</blockquote>');
+  // Blockquotes - consecutive "> " lines form a single quote, keeping the
+  // author's line breaks but only one set of outer margins. A trailing
+  // backslash (markdown hard break) is consumed rather than printed.
+  html = html.replace(/^(?:>[^\n]*(?:\n|$))+/gim, (match) => {
+    const lines = match
+      .trimEnd()
+      .split('\n')
+      .map((line) => line.replace(/^>\s?/, '').replace(/\\$/, '').trim());
+    return `<blockquote class="border-l-4 border-amber-500 pl-4 py-2 my-4 bg-amber-50 italic text-gray-700">${lines.join('<br />')}</blockquote>\n`;
+  });
 
   // Code blocks
   html = html.replace(/```([\s\S]*?)```/g, '<pre class="bg-gray-800 text-gray-100 p-4 rounded-lg overflow-x-auto my-4 text-sm"><code>$1</code></pre>');
